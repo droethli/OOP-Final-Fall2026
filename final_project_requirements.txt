@@ -1,0 +1,83 @@
+Final Project            100 Possible Points (30% of Grade) 
+Present your Final Project at the Student Showcase/Classroom 
+ 
+Rubrics for Final Project Grading - OOP and Design Patterns Final Project Rubric.docx 
+
+Requirements
+Form a team of 2 members. 
+
+Set up a public GitHub to collaborate as a team; add all your members as a collaborators 
+
+Add project repository <username/repo-name> in this file: OOP-Final-RepositoryList.docx 
+
+Abstract (max 200 words) along with a project title due to me at least 2 days before the due date of application. 
+
+Add your abstract into the repository by the due date so that I can proofread your abstract and okay it before the official showcase application due date 
+
+Use ChatGPT if needed to polish the writing. 
+
+Apply for the Student Showcase application by submitting team info along with the abstract 
+
+Create 4+1 Views of your software design analysis 
+
+The group must provide an update on their progress during a weekly standup in the class 
+
+Present the application at the Student Showcase (https://www.coloradomesa.edu/showcase/index.html) 
+
+Mostly focus on technical aspects (see technical requirements) of the app and not so much on the functional requirements 
+
+Get grades, win bragging rights, and build a resume 
+
+Project technical requirements (**MUST**) 
+Must use Object-Oriented Principles and Design  
+
+Each team member must contribute equally for the successful execution of the project; there’s no team grade; but only individual grade that depends on individual contributions 
+
+Each member must write at least two modules (one for a Class and 1 for a test module)  
+
+Each member must write at least one Test module for their team member’s Class definition 
+
+Each member must create and push their own branches adhering to the best naming convention tying to the issue(s)  
+
+Must use at least 3 design patterns (see textbook or https://refactoring.guru/design-patterns/ )  
+
+Explicitly discuss/present the design patterns you’ve picked and why; why they’re useful in solving your problem  
+
+Must use Docker (https://github.com/rambasnet/course-container) , CI-CD, Makefile, mypy, Python style guide, git best practices, etc. like in individual assignment 
+
+Must use unit testing (mocking/patching) and property-based testing using hypothesis  
+
+Must produce design documentation of the product such as UML diagrams, API and code documentation, etc.  
+
+Must use a software management tool (e.g., GitHub Project, Clickup, MS Teams, etc.)  
+
+Must document each member’s responsibility for various parts of the projects  
+
+can use Gant chart, kanban board, etc.  
+
+Project Ideas 
+Use any of CLI, GUI, Web-based interfaces 
+
+Simple games such as Tic Tac Toe, Hangman, Connect Four, Chess, Memory puzzle, sliding puzzle, Maze, etc. 
+
+Machine learning applications: an app using ML, ChatGPT API, deep learning app in computer vision, etc. 
+
+Business applications - inventory management system, online shopping, banking, etc.  
+
+Final Deliverables
+Add project repository <username/repo-name> in this file: OOP-Final-RepositoryList.docx. Make sure the repo is public. 
+
+Add your presentation to the "grades" folder along with the pictures of judges’ grades (if any). 
+
+As a team, self-grade your project using the provided Rubric (must justify your grade in the comments), convert it to a PDF, and upload it to the grades folder.
+Update your README with project and team information, judges’ average score, self-grade, etc. 
+
+Include “How to Run” and “How to Test” sections with detailed steps, including screenshots and/or giffies if necessary. 
+
+Use the Rubric for self-grading – judge your own work as a team. Provide a brief justification of your grade. 
+
+Provide screenshots of any third-party software management tools used for the project as evidence. 
+
+Create a screenshots folder and save all the screenshots in that folder -- more the merrier as the proof of completion, testing (manual and automation), etc. 
+
+Do a final add, commit, and push! 
