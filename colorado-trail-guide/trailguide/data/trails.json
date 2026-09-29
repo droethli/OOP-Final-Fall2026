@@ -1,0 +1,54 @@
+[
+  {
+    "slug": "emerald-lake",
+    "name": "Emerald Lake[template]",
+    "region": "Estes Park",
+    "park": "Rocky Mountain National Park",
+    "distance_miles": 3.2,
+    "elevation_gain_feet": 700,
+    "difficulty": "Moderate",
+    "route_type": "Out and back",
+    "description": "A sample alpine lake listing with forest, mountain views, and a clear destination. Route figures are illustrative starter content.",
+    "highlights": ["Alpine scenery", "Lake views", "Mountain landscape"],
+    "theme": "alpine"
+  },
+  {
+    "slug": "perkins-central-garden",
+    "name": "Perkins Central Garden[template]",
+    "region": "Colorado Springs",
+    "park": "Garden of the Gods",
+    "distance_miles": 1.5,
+    "elevation_gain_feet": 100,
+    "difficulty": "Easy",
+    "route_type": "Loop",
+    "description": "A sample route among Colorado's red rock formations. Route figures are illustrative starter content.",
+    "highlights": ["Red rock", "Short walk", "Open views"],
+    "theme": "desert"
+  },
+  {
+    "slug": "mount-sanitas",
+    "name": "Mount Sanitas[template]",
+    "region": "Boulder",
+    "park": "Sunshine Canyon area",
+    "distance_miles": 3.1,
+    "elevation_gain_feet": 1300,
+    "difficulty": "Hard",
+    "route_type": "Loop",
+    "description": "A sample foothill climb with broad views near Boulder. Route figures are illustrative starter content.",
+    "highlights": ["Foothill climb", "Summit views", "Rocky terrain"],
+    "theme": "foothills"
+  },
+  {
+    "slug": "hanging-lake",
+    "name": "Hanging Lake[template]",
+    "region": "Glenwood Springs",
+    "park": "Glenwood Canyon",
+    "distance_miles": 2.4,
+    "elevation_gain_feet": 1100,
+    "difficulty": "Hard",
+    "route_type": "Out and back",
+    "description": "A sample canyon route ending at a lake. Route figures are illustrative starter content; check official access details before any trip.",
+    "highlights": ["Canyon", "Lake", "Steep ascent"],
+    "theme": "canyon"
+  }
+]

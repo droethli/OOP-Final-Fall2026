@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Colorado trails</h1>
+<p>Browse sample trails by name, park, region, or difficulty.</p>
+<p class="notice">These listings contain example distances and elevations. Verify route details with official sources before hiking.</p>
+
+<form method="get" action="{{ url_for('home') }}" role="search" class="filters">
+  <label for="search">Search</label>
+  <input id="search" name="q" type="search" value="{{ query }}" placeholder="Trail, park, or region">
+
+  <label for="difficulty">Difficulty</label>
+  <select id="difficulty" name="difficulty">
+    <option value="all" {% if difficulty == 'all' %}selected{% endif %}>All levels</option>
+    <option value="Easy" {% if difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+    <option value="Moderate" {% if difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+    <option value="Hard" {% if difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+  </select>
+
+  <label for="sort">Sort</label>
+  <select id="sort" name="sort">
+    <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured</option>
+    <option value="shortest" {% if sort == 'shortest' %}selected{% endif %}>Shortest first</option>
+    <option value="least-climb" {% if sort == 'least-climb' %}selected{% endif %}>Least elevation gain</option>
+  </select>
+
+  <button type="submit">Apply</button>
+</form>
+
+<h2>Trails ({{ total }})</h2>
+{% if trails %}
+  <div class="trail-list">
+    {% for trail in trails %}
+      <article class="trail-item">
+        <h3><a href="{{ url_for('trail_detail', slug=trail.slug) }}">{{ trail.name }}</a></h3>
+        <p>{{ trail.region }} · {{ trail.park }}</p>
+        <p>Distance: {{ trail.distance_label }} | Elevation gain: {{ trail.elevation_label }} | Difficulty: {{ trail.difficulty }}</p>
+        <a href="{{ url_for('trail_detail', slug=trail.slug) }}">View trail details</a>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No trails match your search. <a href="{{ url_for('home') }}">Clear filters</a>.</p>
+{% endif %}
+{% endblock %}
