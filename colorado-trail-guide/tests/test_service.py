@@ -60,7 +60,7 @@ class MemoryRepository(TrailRepository):
 
     def all(self) -> list[Trail]:
         return self.trails
-        
+
 
 class TrailCatalogTests(unittest.TestCase):
     """Tests for the TrailCatalog service."""
@@ -96,3 +96,33 @@ class TrailCatalogTests(unittest.TestCase):
         trail = self.catalog.get("does-not-exist")
 
         self.assertIsNone(trail)
+
+class SortStrategyTests(unittest.TestCase):
+    """Tests for the trail sorting Strategy classes."""
+
+    def setUp(self):
+        self.trails = MemoryRepository().all()
+
+    def test_shortest_sort(self):
+        result = ShortestSort().sort(self.trails)
+
+        self.assertEqual(
+            [trail.slug for trail in result],
+            ["short-trail", "medium-trail", "long-trail"],
+        )
+
+    def test_least_climb_sort(self):
+        result = LeastClimbSort().sort(self.trails)
+
+        self.assertEqual(
+            [trail.slug for trail in result],
+            ["short-trail", "medium-trail", "long-trail"],
+        )
+
+    def test_featured_sort_keeps_original_order(self):
+        result = FeaturedSort().sort(self.trails)
+
+        self.assertEqual(
+            [trail.slug for trail in result],
+            ["long-trail", "short-trail", "medium-trail"],
+        )
