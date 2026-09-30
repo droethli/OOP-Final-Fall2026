@@ -6,7 +6,7 @@ from .models import Trail
 
 
 class TrailFactory:
-     """Create validated Trail objects from external data."""
+    """Create validated Trail objects from external data."""
 
     VALID_DIFFICULTIES = {"Easy", "Moderate", "Hard"}
 
