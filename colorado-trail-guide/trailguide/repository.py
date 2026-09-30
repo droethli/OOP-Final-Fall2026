@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from importlib.resources import files
 import json
 
-from .models import Trail
+from .factory import TrailFactory
 
 
 class TrailRepository(ABC):
@@ -28,5 +28,7 @@ class JsonTrailRepository(TrailRepository):
             raw = source.read_text(encoding="utf-8")
         else:
             raw = self.path.read_text(encoding="utf-8")
-        return [Trail(**{**item, "highlights": tuple(item["highlights"])})
-                for item in json.loads(raw)]
+        return [
+    TrailFactory.create(item)
+    for item in json.loads(raw)
+]
