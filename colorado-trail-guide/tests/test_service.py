@@ -60,3 +60,39 @@ class MemoryRepository(TrailRepository):
 
     def all(self) -> list[Trail]:
         return self.trails
+        
+
+class TrailCatalogTests(unittest.TestCase):
+    """Tests for the TrailCatalog service."""
+
+    def setUp(self):
+        self.repository = MemoryRepository()
+        self.catalog = TrailCatalog(self.repository)
+
+    def test_find_all_trails(self):
+        trails = self.catalog.find()
+
+        self.assertEqual(len(trails), 3)
+
+    def test_filter_by_difficulty(self):
+        trails = self.catalog.find(difficulty="Easy")
+
+        self.assertEqual(len(trails), 1)
+        self.assertEqual(trails[0].name, "Short Trail")
+
+    def test_search_by_region(self):
+        trails = self.catalog.find(query="grand junction")
+
+        self.assertEqual(len(trails), 1)
+        self.assertEqual(trails[0].name, "Short Trail")
+
+    def test_get_existing_trail(self):
+        trail = self.catalog.get("medium-trail")
+
+        self.assertIsNotNone(trail)
+        self.assertEqual(trail.name, "Medium Trail")
+
+    def test_get_missing_trail(self):
+        trail = self.catalog.get("does-not-exist")
+
+        self.assertIsNone(trail)
