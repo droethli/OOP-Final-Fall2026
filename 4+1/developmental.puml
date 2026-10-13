@@ -1,0 +1,19 @@
+@startuml Developmental
+Title Developmental
+package "trailguide" {
+  component "__init__.py\nFlask routes" as Web
+  component "service.py\nTrailCatalog and sorting" as Service
+  component "repository.py\nTrailRepository" as Repository
+  component "factory.py\nTrailFactory" as Factory
+  component "models.py\nTrail, User, Review" as Models
+  component "templates/\nHTML pages" as Templates
+  database "data/trails.json" as Data
+}
+
+Web --> Service
+Web --> Templates
+Service --> Repository
+Repository --> Factory
+Repository --> Data
+Factory --> Models
+@enduml

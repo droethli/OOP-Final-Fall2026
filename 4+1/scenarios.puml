@@ -1,0 +1,19 @@
+@startuml scenarios
+Title Scenarios
+left to right direction
+actor Visitor
+
+rectangle "Colorado Trail Guide" {
+  usecase "Browse Colorado trails" as Browse
+  usecase "Search by trail, park,\nor region" as Search
+  usecase "Filter by difficulty" as Filter
+  usecase "Sort trails" as Sort
+  usecase "View trail details" as Details
+}
+
+Visitor --> Browse
+Visitor --> Search
+Visitor --> Filter
+Visitor --> Sort
+Visitor --> Details
+@enduml

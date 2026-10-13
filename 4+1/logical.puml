@@ -1,0 +1,44 @@
+@startuml logical
+Title Logical
+class Trail {
+  +slug: str
+  +name: str
+  +region: str
+  +distance_miles: float
+  +difficulty: str
+  +distance_label
+  +elevation_label
+}
+
+class TrailCatalog {
+  +find(query, difficulty, sort)
+  +get(slug)
+}
+
+abstract class TrailRepository {
+  +all()
+  +get(slug)
+}
+
+class JsonTrailRepository
+class TrailFactory {
+  +create(data): Trail
+}
+
+abstract class SortStrategy {
+  +sort(trails)
+}
+class FeaturedSort
+class ShortestSort
+class LeastClimbSort
+
+TrailCatalog --> TrailRepository : queries
+TrailCatalog --> SortStrategy : selects
+TrailRepository <|-- JsonTrailRepository
+JsonTrailRepository --> TrailFactory : creates trails
+TrailFactory --> Trail
+
+SortStrategy <|-- FeaturedSort
+SortStrategy <|-- ShortestSort
+SortStrategy <|-- LeastClimbSort
+@enduml

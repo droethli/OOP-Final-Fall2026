@@ -1,0 +1,21 @@
+@startuml Process
+Title Process
+actor Visitor
+participant "Flask route" as Web
+participant TrailCatalog as Catalog
+participant JsonTrailRepository as Repository
+participant TrailFactory as Factory
+
+Visitor -> Web : GET /?q=lake&difficulty=Moderate
+Web -> Catalog : find("lake", "Moderate", "featured")
+Catalog -> Repository : all()
+Repository -> Repository : read trails.json
+loop for each JSON record
+  Repository -> Factory : create(record)
+  Factory --> Repository : Trail
+end
+Repository --> Catalog : list of Trails
+Catalog -> Catalog : filter and apply SortStrategy
+Catalog --> Web : matching Trails
+Web --> Visitor : rendered home.html
+@enduml

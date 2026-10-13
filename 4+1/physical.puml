@@ -1,0 +1,18 @@
+@startuml Physical
+Title Physical
+node "Visitor's computer" {
+  artifact "Web browser" as Browser
+}
+
+node "Server or local computer" {
+  node "Docker container" {
+    artifact "Gunicorn :8000" as Gunicorn
+    artifact "Flask application" as App
+    database "trails.json" as JSON
+  }
+}
+
+Browser --> Gunicorn : HTTP
+Gunicorn --> App : application requests
+App --> JSON : read sample trails
+@enduml
