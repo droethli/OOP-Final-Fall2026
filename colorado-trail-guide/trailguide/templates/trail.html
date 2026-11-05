@@ -1,20 +1,39 @@
 {% extends "base.html" %}
 {% block title %}{{ trail.name }} | Colorado Trail Guide{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('home') }}">← Back to trails</a></p>
+<p><a href="{{ url_for('home') }}">← Back to all trails</a></p>
+{% if trail.is_route %}<span class="type-label">Sourced complete hiking route</span>
+{% elif trail.is_segment %}<span class="type-label type-label--segment">GIS trail segment</span>{% endif %}
 <h1>{{ trail.name }}</h1>
-<p>{{ trail.region }} · {{ trail.park }}</p>
-<p>{{ trail.description }}</p>
+{% if trail.region or trail.park or trail.manager %}
+<p>{{ [trail.region, trail.park, trail.manager] | select | join(' · ') }}</p>
+{% endif %}
+{% if trail.description %}<p>{{ trail.description }}</p>{% endif %}
+{% if trail.is_segment %}
+<p class="notice"><strong>Not a complete hike.</strong> This GIS record is only a trail segment.
+   Its length is not the full hiking route distance. Route type, ascent and difficulty
+   are unknown unless explicitly reported.</p>
+{% elif trail.is_route %}
+<p class="notice">This itinerary's distance, ascent, difficulty and route shape are taken
+   from its linked COTREX featured route listing. The data is not live; please verify
+   access, closures and conditions on the original page before setting out.</p>
+{% endif %}
 
 <h2>Trail details</h2>
 <dl class="details">
-  <dt>Distance</dt><dd>{{ trail.distance_label }}</dd>
-  <dt>Elevation gain</dt><dd>{{ trail.elevation_label }}</dd>
-  <dt>Difficulty</dt><dd>{{ trail.difficulty }}</dd>
-  <dt>Route type</dt><dd>{{ trail.route_type }}</dd>
+  <dt>{{ 'Segment length' if trail.is_segment else 'Route distance' }}</dt><dd>{{ trail.distance_label }}</dd>
+  <dt>Ascent</dt><dd>{{ trail.elevation_label }}</dd>
+  <dt>Difficulty</dt><dd>{{ trail.difficulty_label }}</dd>
+  <dt>Route shape</dt><dd>{{ trail.route_type or 'Not available' }}</dd>
+  {% if trail.manager %}<dt>Land manager</dt><dd>{{ trail.manager }}</dd>{% endif %}
+  {% if trail.source %}<dt>Source</dt><dd>{{ trail.source }}</dd>{% endif %}
 </dl>
-
-<h2>Highlights</h2>
-<ul>{% for highlight in trail.highlights %}<li>{{ highlight }}</li>{% endfor %}</ul>
-<p class="notice">Sample listing. Check current access rules and official route information before hiking.</p>
+{% if trail.highlights %}
+  <h2>Highlights</h2><ul>{% for highlight in trail.highlights %}<li>{{ highlight }}</li>{% endfor %}</ul>
+{% endif %}
+{% if trail.source_url and trail.source_url.startswith('https://') %}
+<p><a href="{{ trail.source_url }}" target="_blank" rel="noopener noreferrer">View original COTREX listing</a></p>
+{% endif %}
+<p class="hint">This application does not provide turn-by-turn navigation, route geometry,
+   live alerts or guaranteed access. Always check with the land manager.</p>
 {% endblock %}

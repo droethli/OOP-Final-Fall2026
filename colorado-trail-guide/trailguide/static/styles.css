@@ -88,3 +88,24 @@ input, select, button {
     box-sizing: border-box;
   }
 }
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 24px 0;
+}
+
+/* Clearly distinguish complete hiking itineraries from GIS network segments. */
+.type-label {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid #397459;
+  border-radius: 4px;
+  font-size: .85rem;
+  font-weight: bold;
+}
+.type-label--segment { border-color: #777; }
+.hint { font-size: .9rem; color: inherit; opacity: .85; }
+.filters label { font-weight: bold; }
+.trail-item { overflow-wrap: anywhere; }
+.pagination { flex-wrap: wrap; }

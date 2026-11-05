@@ -42,3 +42,30 @@ This version has no live trail conditions, alerts, Observer pattern, maps, login
 ## Later AWS deployment
 
 The container runs Gunicorn on port 8000 and includes a `/health` endpoint, so it can be deployed behind an AWS load balancer with ECS/Fargate or another container platform. Set up a domain, TLS, and production monitoring when deploying. Replace the JSON repository with a persistent database before adding user accounts or submitted reviews. No AWS account, keys, or deployment are required to develop this starter.
+
+## Importing real COTREX trail segments
+
+The application automatically selects `CotrexTrailRepository` when
+`trailguide/data/cotrex_hiking_segments.json` exists. Otherwise it uses the
+four illustrative records in `trailguide/data/trails.json`.
+
+From `colorado-trail-guide/`, with the import script in the same directory:
+
+```bash
+python3 import_cotrex_trails.py --limit 100 --output-dir trailguide/data
+python3 -m unittest discover -s tests -v
+python3 -m trailguide
+```
+
+Once the limited import and app work, re-run **without** `--limit` to download
+all records. The import process requires network access; the app itself reads
+the saved JSON and makes no COTREX API requests per page view. Only records
+explicitly marked `hiking_allowed: yes` are included. The data files can be
+large; avoid committing the full source dump unnecessarily.
+
+COTREX's exported data describes individual GIS **segments**, not certified
+end-to-end hikes. Their displayed mileage is *segment length*. Missing fields
+such as park, difficulty, route type, and elevation gain remain unavailable;
+we do not fabricate values. Search supports trail name and land manager,
+with 25 results per page. A later milestone is constructing verified routes
+from the segments and adding actual route-level statistics.
