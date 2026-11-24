@@ -40,9 +40,11 @@ class LongestSort(SortStrategy):
 class LeastClimbSort(SortStrategy):
     def sort(self, trails: list[Trail]) -> list[Trail]:
         return sorted(
-            trails, key=lambda t: (
+            trails,
+            key=lambda t: (
                 t.elevation_gain_feet is None,
-                t.elevation_gain_feet if t.elevation_gain_feet is not None else 0,
+                t.elevation_gain_feet
+                if t.elevation_gain_feet is not None else 0,
             ),
         )
 
@@ -50,9 +52,11 @@ class LeastClimbSort(SortStrategy):
 class MostClimbSort(SortStrategy):
     def sort(self, trails: list[Trail]) -> list[Trail]:
         return sorted(
-            trails, key=lambda t: (
+            trails,
+            key=lambda t: (
                 t.elevation_gain_feet is None,
-                -(t.elevation_gain_feet if t.elevation_gain_feet is not None else 0),
+                -(t.elevation_gain_feet
+                  if t.elevation_gain_feet is not None else 0),
             ),
         )
 
@@ -76,6 +80,7 @@ class DifficultySort(SortStrategy):
                 t.name.casefold(),
             ),
         )
+
 
 SORT_OPTIONS: dict[str, SortStrategy] = {
     "featured": FeaturedSort(),

@@ -30,7 +30,8 @@ class FeaturedHikingRouteAdapter:
         if not isinstance(url, str) or not url.startswith(
             "https://trails.colorado.gov/routes/"
         ):
-            raise ValueError("Featured route needs its COTREX route source URL")
+            raise ValueError(
+                "Featured route needs its COTREX route source URL")
         if record.get("data_type") != "complete_hiking_route":
             raise ValueError("Expected a published complete hiking route")
         return TrailFactory.create(record)
@@ -40,7 +41,8 @@ class FeaturedHikingRouteRepository(TrailRepository):
     """Load a curated set of sourced route itineraries from local JSON."""
 
     def __init__(self, path: Path | None = None):
-        self.path = Path(path) if path is not None else DEFAULT_FEATURED_ROUTES_PATH
+        self.path = Path(
+            path) if path is not None else DEFAULT_FEATURED_ROUTES_PATH
         self._trails: list[Trail] | None = None
         self._by_slug: dict[str, Trail] = {}
 
@@ -51,7 +53,8 @@ class FeaturedHikingRouteRepository(TrailRepository):
             records = json.load(stream)
         if not isinstance(records, list):
             raise ValueError("Expected a list of featured hiking routes")
-        trails = [FeaturedHikingRouteAdapter.adapt(record) for record in records]
+        trails = [FeaturedHikingRouteAdapter.adapt(
+            record) for record in records]
         by_slug = {trail.slug: trail for trail in trails}
         if len(by_slug) != len(trails):
             raise ValueError("Featured route slugs must be unique")

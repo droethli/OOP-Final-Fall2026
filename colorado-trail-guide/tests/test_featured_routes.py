@@ -30,7 +30,9 @@ class FeaturedRoutesTests(unittest.TestCase):
         self.routes = FeaturedHikingRouteRepository()
         self.route = self.routes.get('route-cotrex-5295')
         self.segment = Trail(
-            slug='segment-test', name='Example GIS Segment', region='Grand Junction',
+            slug='segment-test',
+            name='Example GIS Segment',
+            region='Grand Junction',
             park=None, distance_miles=.4, elevation_gain_feet=None,
             difficulty=None, route_type=None, description=None,
             highlights=(), theme=None,
@@ -62,7 +64,8 @@ class FeaturedRoutesTests(unittest.TestCase):
     def test_adapter_rejects_unverified_record(self):
         record = json.loads(DEFAULT_FEATURED_ROUTES_PATH.read_text())[0]
         with self.assertRaises(ValueError):
-            FeaturedHikingRouteAdapter.adapt({**record, 'hiking_allowed': 'no'})
+            FeaturedHikingRouteAdapter.adapt(
+                {**record, 'hiking_allowed': 'no'})
         with self.assertRaises(ValueError):
             FeaturedHikingRouteAdapter.adapt(
                 {**record, 'source_url': 'https://other.test/x'}
@@ -84,8 +87,10 @@ class FeaturedRoutesTests(unittest.TestCase):
             loops and all(t.is_route and t.route_type == 'Loop' for t in loops)
         )
         self.assertNotIn(self.segment, loops)
-        self.assertEqual(self.catalog.find(kind='segment', route_type='Loop'), [])
-        self.assertEqual(self.catalog.find(kind='route', difficulty='Unknown'), [])
+        self.assertEqual(self.catalog.find(
+            kind='segment', route_type='Loop'), [])
+        self.assertEqual(self.catalog.find(
+            kind='route', difficulty='Unknown'), [])
         self.assertEqual(
             self.catalog.find(kind='segment', difficulty='Unknown'),
             [self.segment],
@@ -94,8 +99,10 @@ class FeaturedRoutesTests(unittest.TestCase):
     def test_search_routes_by_name_or_place(self):
         self.assertIn(self.route, self.catalog.find(query='palisade'))
         self.assertIn(self.segment, self.catalog.find(query='grand junction'))
-        self.assertEqual([t.slug for t in self.catalog.find(query='mount garfield')],
-                         ['route-cotrex-5295'])
+        self.assertEqual(
+            [t.slug for t in self.catalog.find(query='mount garfield')],
+            ['route-cotrex-5295'],
+        )
 
     def test_sorting_keeps_unknown_measurements_last(self):
         for sort in ('least-climb', 'most-climb', 'difficulty'):

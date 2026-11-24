@@ -98,6 +98,7 @@ class TrailCatalogTests(unittest.TestCase):
 
         self.assertIsNone(trail)
 
+
 class SortStrategyTests(unittest.TestCase):
     """Tests for the trail sorting Strategy classes."""
 
