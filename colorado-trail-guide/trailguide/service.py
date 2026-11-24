@@ -64,11 +64,18 @@ class AlphabeticalSort(SortStrategy):
 
 class DifficultySort(SortStrategy):
     def sort(self, trails: list[Trail]) -> list[Trail]:
-        order = {"Easy": 0, "Moderate": 1, "Hard": 2}
+        order: dict[str | None, int] = {
+            "Easy": 0,
+            "Moderate": 1,
+            "Hard": 2,
+        }
         return sorted(
-            trails, key=lambda t: (order.get(t.difficulty, 3), t.name.casefold())
+            trails,
+            key=lambda t: (
+                order.get(t.difficulty, 3),
+                t.name.casefold(),
+            ),
         )
-
 
 SORT_OPTIONS: dict[str, SortStrategy] = {
     "featured": FeaturedSort(),

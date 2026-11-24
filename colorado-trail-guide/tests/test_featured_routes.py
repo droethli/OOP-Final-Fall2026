@@ -52,7 +52,9 @@ class FeaturedRoutesTests(unittest.TestCase):
             self.assertIn(t.difficulty, ('Easy', 'Moderate', 'Hard'))
             self.assertIn(t.route_type, ('Loop', 'Out & Back'))
             self.assertTrue(
-                t.source_url.startswith('https://trails.colorado.gov/routes/')
+                (t.source_url or "").startswith(
+                    "https://trails.colorado.gov/routes/"
+                )
             )
             self.assertIsNotNone(t.distance_miles)
             self.assertIsNotNone(t.elevation_gain_feet)
@@ -99,11 +101,21 @@ class FeaturedRoutesTests(unittest.TestCase):
         for sort in ('least-climb', 'most-climb', 'difficulty'):
             self.assertTrue(self.catalog.find(sort=sort)[-1].is_segment)
         longest = self.catalog.find(kind='route', sort='longest')
-        self.assertGreaterEqual(longest[0].distance_miles, longest[-1].distance_miles)
+        longest_first = longest[0].distance_miles
+        longest_last = longest[-1].distance_miles
+
+        assert longest_first is not None
+        assert longest_last is not None
+
+        self.assertGreaterEqual(longest_first, longest_last)
         shortest = self.catalog.find(kind='route', sort='shortest')
-        self.assertLessEqual(
-            shortest[0].distance_miles, shortest[-1].distance_miles
-        )
+        shortest_first = shortest[0].distance_miles
+        shortest_last = shortest[-1].distance_miles
+
+        assert shortest_first is not None
+        assert shortest_last is not None
+
+        self.assertLessEqual(shortest_first, shortest_last)
 
     def test_templates_filters_detail_and_source(self):
         app = create_app(self.repo).test_client()

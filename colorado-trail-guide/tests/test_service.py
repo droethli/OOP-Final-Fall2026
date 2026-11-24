@@ -90,6 +90,7 @@ class TrailCatalogTests(unittest.TestCase):
         trail = self.catalog.get("medium-trail")
 
         self.assertIsNotNone(trail)
+        assert trail is not None
         self.assertEqual(trail.name, "Medium Trail")
 
     def test_get_missing_trail(self):

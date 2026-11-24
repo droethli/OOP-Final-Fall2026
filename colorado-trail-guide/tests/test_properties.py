@@ -5,6 +5,7 @@ import unittest
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from trailguide.service import SortStrategy
 
 from trailguide.models import Trail
 from trailguide.repository import TrailRepository
@@ -122,6 +123,8 @@ class TrailPropertyTests(unittest.TestCase):
         self, trails: list[Trail]
     ) -> None:
         """Verify unknown measurements always appear last."""
+        strategy: SortStrategy
+
         for strategy in (ShortestSort(), LongestSort()):
             result = strategy.sort(trails)
             flags = [
