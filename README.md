@@ -30,6 +30,18 @@ cross-testing arrangements are documented in
 
 ### Project Management Evidence
 
+
+### GitHub Project Board
+
+[Colorado Trail Guide — Kanban Board](https://github.com/users/eggnox/projects/1)
+
+The team uses this project board to manage tasks,
+assign responsibilities, track progress, and coordinate
+development through GitHub issues and pull requests.
+
+All team members have write access to the project board.
+
+
 #### Kanban Board
 
 ![Kanban Board](screenshots/kanban-board.png)
