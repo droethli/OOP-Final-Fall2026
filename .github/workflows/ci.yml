@@ -1,0 +1,115 @@
+
+name: Colorado Trail Guide CI/CD
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Automated Code Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: colorado-trail-guide
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            colorado-trail-guide/requirements.txt
+            colorado-trail-guide/requirements-dev.txt
+
+      - name: Install dependencies
+        run: make install
+
+      - name: Run automated tests and coverage
+        run: make coverage
+
+      - name: Run static type checking
+        run: make typecheck
+
+      - name: Run style checking
+        run: make lint
+
+      - name: Run security analysis
+        run: make security
+
+      - name: Verify Python compilation
+        run: make compile
+
+      - name: Generate HTML coverage report
+        run: make coverage-html
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v6
+        with:
+          name: coverage-report
+          path: colorado-trail-guide/htmlcov/
+
+  docker:
+    name: Docker Build and Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: quality
+
+    defaults:
+      run:
+        working-directory: colorado-trail-guide
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Retrieve official course container
+        run: |
+          git clone https://github.com/rambasnet/course-container.git \
+            "$RUNNER_TEMP/course-container"
+
+          git -C "$RUNNER_TEMP/course-container" checkout \
+            d632c9d92d9e9036b73ba8bfd57f659a03485d20
+
+      - name: Build official course container
+        run: |
+          docker build \
+            -t colorado-trail-course-base:d632c9d \
+            "$RUNNER_TEMP/course-container"
+
+      - name: Build project course container
+        run: |
+          docker build \
+            -f Dockerfile.course \
+            -t colorado-trail-guide:course .
+
+      - name: Run quality checks inside Docker
+        run: |
+          docker run --rm colorado-trail-guide:course
+
+      - name: Build production container
+        run: |
+          docker build \
+            -t colorado-trail-guide:production .
+
+      - name: Test production container
+        run: |
+          bash scripts/docker-smoke-test.sh
+
+      - name: Test course container web server
+        run: |
+          bash scripts/docker-smoke-test.sh \
+            colorado-trail-guide:course \
+            gunicorn --bind 0.0.0.0:8000 \
+            'trailguide:create_app()'
