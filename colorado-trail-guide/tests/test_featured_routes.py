@@ -30,7 +30,9 @@ class FeaturedRoutesTests(unittest.TestCase):
         self.routes = FeaturedHikingRouteRepository()
         self.route = self.routes.get('route-cotrex-5295')
         self.segment = Trail(
-            slug='segment-test', name='Example GIS Segment', region='Grand Junction',
+            slug='segment-test',
+            name='Example GIS Segment',
+            region='Grand Junction',
             park=None, distance_miles=.4, elevation_gain_feet=None,
             difficulty=None, route_type=None, description=None,
             highlights=(), theme=None,
@@ -52,7 +54,9 @@ class FeaturedRoutesTests(unittest.TestCase):
             self.assertIn(t.difficulty, ('Easy', 'Moderate', 'Hard'))
             self.assertIn(t.route_type, ('Loop', 'Out & Back'))
             self.assertTrue(
-                t.source_url.startswith('https://trails.colorado.gov/routes/')
+                (t.source_url or "").startswith(
+                    "https://trails.colorado.gov/routes/"
+                )
             )
             self.assertIsNotNone(t.distance_miles)
             self.assertIsNotNone(t.elevation_gain_feet)
@@ -60,7 +64,8 @@ class FeaturedRoutesTests(unittest.TestCase):
     def test_adapter_rejects_unverified_record(self):
         record = json.loads(DEFAULT_FEATURED_ROUTES_PATH.read_text())[0]
         with self.assertRaises(ValueError):
-            FeaturedHikingRouteAdapter.adapt({**record, 'hiking_allowed': 'no'})
+            FeaturedHikingRouteAdapter.adapt(
+                {**record, 'hiking_allowed': 'no'})
         with self.assertRaises(ValueError):
             FeaturedHikingRouteAdapter.adapt(
                 {**record, 'source_url': 'https://other.test/x'}
@@ -82,8 +87,10 @@ class FeaturedRoutesTests(unittest.TestCase):
             loops and all(t.is_route and t.route_type == 'Loop' for t in loops)
         )
         self.assertNotIn(self.segment, loops)
-        self.assertEqual(self.catalog.find(kind='segment', route_type='Loop'), [])
-        self.assertEqual(self.catalog.find(kind='route', difficulty='Unknown'), [])
+        self.assertEqual(self.catalog.find(
+            kind='segment', route_type='Loop'), [])
+        self.assertEqual(self.catalog.find(
+            kind='route', difficulty='Unknown'), [])
         self.assertEqual(
             self.catalog.find(kind='segment', difficulty='Unknown'),
             [self.segment],
@@ -92,18 +99,30 @@ class FeaturedRoutesTests(unittest.TestCase):
     def test_search_routes_by_name_or_place(self):
         self.assertIn(self.route, self.catalog.find(query='palisade'))
         self.assertIn(self.segment, self.catalog.find(query='grand junction'))
-        self.assertEqual([t.slug for t in self.catalog.find(query='mount garfield')],
-                         ['route-cotrex-5295'])
+        self.assertEqual(
+            [t.slug for t in self.catalog.find(query='mount garfield')],
+            ['route-cotrex-5295'],
+        )
 
     def test_sorting_keeps_unknown_measurements_last(self):
         for sort in ('least-climb', 'most-climb', 'difficulty'):
             self.assertTrue(self.catalog.find(sort=sort)[-1].is_segment)
         longest = self.catalog.find(kind='route', sort='longest')
-        self.assertGreaterEqual(longest[0].distance_miles, longest[-1].distance_miles)
+        longest_first = longest[0].distance_miles
+        longest_last = longest[-1].distance_miles
+
+        assert longest_first is not None
+        assert longest_last is not None
+
+        self.assertGreaterEqual(longest_first, longest_last)
         shortest = self.catalog.find(kind='route', sort='shortest')
-        self.assertLessEqual(
-            shortest[0].distance_miles, shortest[-1].distance_miles
-        )
+        shortest_first = shortest[0].distance_miles
+        shortest_last = shortest[-1].distance_miles
+
+        assert shortest_first is not None
+        assert shortest_last is not None
+
+        self.assertLessEqual(shortest_first, shortest_last)
 
     def test_templates_filters_detail_and_source(self):
         app = create_app(self.repo).test_client()

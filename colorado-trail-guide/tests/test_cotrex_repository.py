@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 import unittest
 
 from trailguide.cotrex_repository import (
@@ -11,7 +12,7 @@ from trailguide.cotrex_repository import (
 from trailguide.service import TrailCatalog
 
 
-SAMPLE_RECORD = {
+SAMPLE_RECORD: dict[str, Any] = {
     "slug": "test-trail-123",
     "name": "Test Trail",
     "region": None,
