@@ -1,0 +1,29 @@
+
+# Include only files needed by the Docker builds
+*
+
+!trailguide/
+!trailguide/**
+!tests/
+!tests/**
+
+!requirements.txt
+!requirements-dev.txt
+
+!Makefile
+!pytest.ini
+!mypy.ini
+!.coveragerc
+!.flake8
+!.bandit
+
+# Exclude generated Python artifacts
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Exclude credentials
+**/*.pem
+**/*.key
+**/.env
+**/.env.*
