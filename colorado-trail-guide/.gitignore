@@ -3,3 +3,12 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .env
+
+# Testing and code quality artifacts
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
