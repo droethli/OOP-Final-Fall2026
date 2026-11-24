@@ -3,3 +3,45 @@ Colorado Mesa University OOP Design final project repo
 
 AWS-DNS
 http://ec2-184-169-235-8.us-west-1.compute.amazonaws.com/
+
+
+## Software Project Management
+
+The Colorado Trail Guide team uses GitHub Projects and a
+Kanban board to organize development, assign responsibilities,
+track progress, and manage final project deliverables.
+
+### Development Workflow
+
+- Create issues for project requirements.
+- Assign responsibilities to team members.
+- Create issue-specific development branches.
+- Implement and test changes.
+- Commit and push changes incrementally.
+- Review changes through pull requests.
+- Merge approved changes into main.
+- Close completed issues.
+
+### Team Contributions
+
+Individual responsibilities, completed contributions, and
+cross-testing arrangements are documented in
+[CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+
+### Project Management Evidence
+
+#### Kanban Board
+
+![Kanban Board](screenshots/kanban-board.png)
+
+#### Team Collaboration
+
+![Project Collaborators](screenshots/project-collaborators.png)
+
+#### Issue Tracking
+
+![Project Issues](screenshots/project-issues.png)
+
+#### Project Management Requirements
+
+![Project Management Issue](screenshots/project-management-issue.png)
