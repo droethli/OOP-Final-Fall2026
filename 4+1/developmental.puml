@@ -1,19 +1,92 @@
-@startuml Developmental
-Title Developmental
-package "trailguide" {
-  component "__init__.py\nFlask routes" as Web
-  component "service.py\nTrailCatalog and sorting" as Service
-  component "repository.py\nTrailRepository" as Repository
-  component "factory.py\nTrailFactory" as Factory
-  component "models.py\nTrail, User, Review" as Models
-  component "templates/\nHTML pages" as Templates
-  database "data/trails.json" as Data
+@startuml developmental
+title Developmental view - source modules and build tooling
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+package "colorado-trail-guide/" {
+  package "trailguide/" {
+    component "~__main~__.py\nLocal Flask entry point" as Main
+    component "~__init~__.py\ncreate_app(repository=None)\nRoutes, wiring, pagination" as Web
+    component "service.py\nTrailCatalog, SORT_OPTIONS\nSeven sorting strategies" as Service
+    component "repository.py\nTrailRepository\nJsonTrailRepository (fallback)" as Repository
+    component "combined_repository.py\nCombinedTrailRepository" as Combined
+    component "featured_routes_repository.py\nFeaturedHikingRouteRepository\nFeaturedHikingRouteAdapter" as Featured
+    component "cotrex_repository.py\nCotrexTrailRepository\nCotrexTrailAdapter" as Cotrex
+    component "factory.py\nTrailFactory" as Factory
+    component "models.py\nTrail; User and Review (future)" as Models
+    component "templates/\nbase.html, home.html, trail.html" as Templates
+    artifact "static/styles.css" as Styles
+    artifact "data/featured_hiking_routes.json" as RoutesData
+    artifact "data/cotrex_hiking_segments.json" as SegmentsData
+    artifact "data/trails.json" as SampleData
+  }
+
+  component "import_cotrex_trails.py\nStandalone data maintenance CLI" as Importer
+  component "tests/\nUnit, integration, property, mocking tests" as Tests
+  artifact "Makefile\nmake check / make run" as Makefile
+  artifact "requirements.txt\nrequirements-dev.txt" as Requirements
+  artifact "Dockerfile\nProduction Gunicorn image" as Production
+  artifact "Dockerfile.course\nCourse quality-check image" as Course
+  artifact "scripts/docker-smoke-test.sh" as Smoke
 }
 
-Web --> Service
-Web --> Templates
-Service --> Repository
-Repository --> Factory
-Repository --> Data
-Factory --> Models
+cloud "COTREX ArcGIS API" as API
+component ".github/workflows/ci.yml\nQuality -> Docker verification" as CI
+
+Main ..> Web : create_app()
+Web ..> Service
+Web ..> Repository
+Web ..> Combined
+Web ..> Featured
+Web ..> Cotrex
+Web ..> Templates : renders
+Templates ..> Styles : browser stylesheet link
+Service ..> Repository : interface
+Service ..> Models
+Combined ..> Repository : implements / aggregates interface
+Combined ..> Models
+Featured ..> Repository : implements interface
+Cotrex ..> Repository : implements interface
+Repository ..> Factory
+Featured ..> Factory
+Cotrex ..> Factory
+Repository ..> Models
+Featured ..> Models
+Cotrex ..> Models
+Factory ..> Models
+Repository --> SampleData : reads fallback
+Featured --> RoutesData : lazy read / cache
+Cotrex --> SegmentsData : lazy read / cache
+Importer --> API : HTTPS (maintenance only)
+Importer --> SegmentsData : writes downloaded segments
+Tests ..> Web : injected repositories / HTTP tests
+Tests ..> Service
+Tests ..> Factory
+Tests ..> Models
+Tests ..> Combined
+Tests ..> Featured
+Tests ..> Cotrex
+Tests ..> Main
+CI --> Makefile : quality job
+CI --> Production : build / smoke test
+CI --> Course : build / make check / smoke test
+CI --> Smoke : HTTP verification
+Production ..> Requirements
+Production ..> Web : copies trailguide/; runs create_app()
+Course ..> Requirements
+Course ..> Tests
+Course ..> Makefile : default command: make check
+
+note bottom of Web
+  Injected repository takes precedence.
+  Otherwise wrap available featured / segment sources
+  in CombinedTrailRepository, even for one source.
+  Use JsonTrailRepository only if both files are absent.
+end note
+
+note bottom of Importer
+  Not imported by the web application.
+  Featured-route metadata is curated separately.
+  No COTREX API calls during page requests.
+end note
 @enduml

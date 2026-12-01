@@ -1,19 +1,50 @@
 @startuml scenarios
-Title Scenarios
+title Scenario view - supported interactions
 left to right direction
+skinparam shadowing false
 actor Visitor
+actor "Maintainer" as Maintainer
+actor "Health checker" as Monitor
+actor "COTREX / ArcGIS" as External
 
-rectangle "Colorado Trail Guide" {
-  usecase "Browse Colorado trails" as Browse
-  usecase "Search by trail, park,\nor region" as Search
-  usecase "Filter by difficulty" as Filter
-  usecase "Sort trails" as Sort
-  usecase "View trail details" as Details
+rectangle "Colorado Trail Guide web application" {
+  usecase "Browse complete hiking routes\nand GIS trail segments" as Browse
+  usecase "Search by name, region,\npark, or land manager" as Search
+  usecase "Filter by listing type,\ndifficulty (including Unrated),\nand route shape" as Filter
+  usecase "Sort listings\n(featured, distance, ascent,\ndifficulty, or name)" as Sort
+  usecase "Move between result pages\n(25 listings; preserve filters)" as Pages
+  usecase "View route / segment details\n(or 404 for unknown slug)" as Details
+  usecase "Follow an available HTTPS\nsource link in a new tab" as SourceLink
+  usecase "Check GET /health" as Health
+}
+
+rectangle "Offline data maintenance (outside web app)" {
+  usecase "Download hiking-permitted\nGIS segments with import CLI" as Import
+  usecase "Curate sourced complete routes\nin featured_hiking_routes.json" as Curate
 }
 
 Visitor --> Browse
 Visitor --> Search
 Visitor --> Filter
 Visitor --> Sort
+Visitor --> Pages
 Visitor --> Details
+SourceLink ..> Details : <<extend>>
+Visitor --> SourceLink
+SourceLink --> External : browser visits source
+Monitor --> Health
+Maintainer --> Import
+Maintainer --> Curate
+Import --> External : HTTPS GIS API
+
+note bottom of Browse
+  Complete routes and individual segments are distinct.
+  Unknown measurements remain unavailable.
+end note
+
+note bottom of Curate
+  Maintenance updates local files for a later deployment.
+  Accounts and reviews are future models only.
+  No login, submission, maps, or live-condition features.
+end note
 @enduml

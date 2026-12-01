@@ -1,21 +1,78 @@
-@startuml Process
-Title Process
-actor Visitor
-participant "Flask route" as Web
-participant TrailCatalog as Catalog
-participant JsonTrailRepository as Repository
-participant TrailFactory as Factory
+@startuml process
+title Process view - initialization, lazy loading, and HTTP requests
+skinparam shadowing false
+autonumber
 
-Visitor -> Web : GET /?q=lake&difficulty=Moderate
-Web -> Catalog : find("lake", "Moderate", "featured")
-Catalog -> Repository : all()
-Repository -> Repository : read trails.json
-loop for each JSON record
-  Repository -> Factory : create(record)
-  Factory --> Repository : Trail
+actor Visitor
+participant "Flask\ncreate_app() / routes" as Web
+participant TrailCatalog as Catalog
+participant CombinedTrailRepository as Combined
+participant "FeaturedHikingRouteRepository\n/ CotrexTrailRepository" as Source
+participant "Matching route\n/ segment adapter" as Adapter
+participant TrailFactory as Factory
+participant "Selected\nSortStrategy" as Sort
+
+== Application initialization (per worker) ==
+Web -> Web : create_app(repository=None)
+Web -> Web : check featured and segment JSON file existence
+note over Web, Combined
+  Default path shown below: both source files exist.
+  One available source is still wrapped in CombinedTrailRepository.
+  Neither file: JsonTrailRepository fallback (rereads on each all()).
+  An injected repository bypasses automatic source selection.
+end note
+Web -> Source : construct featured, then segment repository
+Web -> Combined : construct with ordered source repositories
+Web -> Catalog : construct with selected repository
+note over Combined, Factory : Construction does not load JSON or call COTREX over the network.
+
+== First listing request ==
+Visitor -> Web : GET /?q=lake&kind=route&difficulty=Easy\n&route_type=Loop&sort=shortest&page=1
+Web -> Web : trim q (max 100 chars); parse filters / page
+Web -> Catalog : find(query, difficulty, sort, kind, route_type)
+Catalog -> Combined : all()
+Combined -> Combined : _load() if not already cached
+loop each source in repository order (cold cache only)
+  Combined -> Source : all()
+  Source -> Source : _load(): read local JSON
+  loop each accepted record
+    Source -> Adapter : adapt(record)
+    Adapter -> Factory : create(normalized data)
+    Factory --> Adapter : validated, immutable Trail
+    Adapter --> Source : Trail
+  end
+  Source -> Source : cache Trails and slug index
+  Source --> Combined : copy of Trail list
+  Combined -> Combined : collect Trails; reject duplicate slugs
 end
-Repository --> Catalog : list of Trails
-Catalog -> Catalog : filter and apply SortStrategy
-Catalog --> Web : matching Trails
-Web --> Visitor : rendered home.html
+Combined -> Combined : cache merged Trails and slug index
+Combined --> Catalog : copy of merged Trail list
+Catalog -> Catalog : search name / region / park / manager;\nfilter difficulty, kind, route shape
+Catalog -> Sort : sort(filtered Trails) via SORT_OPTIONS
+Sort --> Catalog : ordered Trails
+Catalog --> Web : all matching Trails
+Web -> Web : clamp page to valid range; slice 25 listings
+Web -> Catalog : summary()
+Catalog -> Combined : all()
+Combined --> Catalog : cached Trails (no JSON reread)
+Catalog --> Web : route / segment counts and route shapes
+Web -> Web : render home.html (extends base.html)
+Web --> Visitor : HTML with filters and Previous / Next links
+
+== Detail request (also works before a listing request) ==
+Visitor -> Web : GET /trails/<slug>
+Web -> Catalog : get(slug)
+Catalog -> Combined : get(slug)
+Combined -> Combined : _load() if cold; look up slug index
+Combined --> Catalog : Trail or None
+Catalog --> Web : Trail or None
+alt Trail exists
+  Web --> Visitor : rendered trail.html with source link, if available
+else Trail missing
+  Web --> Visitor : HTTP 404
+end
+
+== Health request ==
+Visitor -> Web : GET /health
+Web --> Visitor : {"status": "ok"} (no catalog access)
 @enduml

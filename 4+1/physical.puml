@@ -1,18 +1,52 @@
-@startuml Physical
-Title Physical
-node "Visitor's computer" {
+@startuml physical
+title Physical view - runtime deployment and data maintenance
+skinparam shadowing false
+
+node "Visitor's device" {
   artifact "Web browser" as Browser
 }
 
-node "Server or local computer" {
-  node "Docker container" {
-    artifact "Gunicorn :8000" as Gunicorn
-    artifact "Flask application" as App
-    database "trails.json" as JSON
+node "Deployment host\nLocal Docker host / AWS EC2" as Host {
+  node "Production container\nDockerfile: python:3.12-slim" as Container {
+    artifact "Gunicorn\n0.0.0.0:8000\ntrailguide:create_app()" as Gunicorn
+    artifact "Flask / Jinja application\nRoutes, catalog, repositories, static files" as App
+    artifact "Bundled local JSON\nfeatured_hiking_routes.json\ncotrex_hiking_segments.json\ntrails.json (fallback)" as JSON
+    artifact "Worker memory\nLazy source + combined caches\nSlug indexes" as Cache
   }
 }
 
-Browser --> Gunicorn : HTTP
-Gunicorn --> App : application requests
-App --> JSON : read sample trails
+node "Maintainer's workstation" as Workstation {
+  artifact "import_cotrex_trails.py" as Importer
+  artifact "Source tree: trailguide/data/\nCurated routes / downloaded segments" as SourceData
+}
+cloud "COTREX / ArcGIS services\nExternal source pages and GIS API" as COTREX
+
+Browser --> Gunicorn : HTTP through published host port
+Gunicorn --> App : WSGI requests
+App --> JSON : read on first source access
+App --> Cache : retain Trail objects per worker
+Importer --> COTREX : HTTPS GIS download (manual)
+Importer --> SourceData : writes hiking segments
+SourceData ..> JSON : Docker COPY at image build
+Browser --> COTREX : optional HTTPS source link
+
+note bottom of Container
+  GET / : search, filters, sorting, 25 listings/page
+  GET /trails/<slug> : detail or 404
+  GET /health : {"status": "ok"}
+  Rebuild / restart to load refreshed bundled data.
+  Fallback JSON is reread on each repository all().
+end note
+
+note bottom of Host
+  Root README lists an AWS EC2 HTTP endpoint.
+  Host port / proxy / TLS setup is not specified in source.
+  CI verifies containers; deployment is a separate step.
+end note
+
+legend bottom
+  Local development: python -m trailguide runs Flask on 127.0.0.1,
+  using PORT (default 8000), without Gunicorn or Docker.
+  Dockerfile.course defaults to make check, not a web server.
+endlegend
 @enduml

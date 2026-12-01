@@ -4,6 +4,11 @@ Colorado Mesa University OOP Design final project repo
 AWS-DNS
 http://ec2-184-169-235-8.us-west-1.compute.amazonaws.com/
 
+## Architecture
+
+The [4+1 architectural views](4+1/README.md) describe the current classes,
+modules, runtime interactions, deployment, and user scenarios. Editable
+PlantUML sources and regenerated PNGs are stored together in `4+1/`.
 
 ## Software Project Management
 

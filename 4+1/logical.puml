@@ -1,44 +1,146 @@
 @startuml logical
-Title Logical
-class Trail {
-  +slug: str
-  +name: str
-  +region: str
-  +distance_miles: float
-  +difficulty: str
-  +distance_label
-  +elevation_label
+title Logical view - classes and design patterns
+left to right direction
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+package "Application service (service.py)" as ApplicationService {
+  class TrailCatalog {
+    +repository: TrailRepository
+    +find(query, difficulty, sort, kind, route_type): list[Trail]
+    +summary(): dict[str, object]
+    +get(slug: str): Trail | None
+  }
+
+  abstract class SortStrategy <<Strategy>> {
+    {abstract} +sort(trails: list[Trail]): list[Trail]
+  }
+  class FeaturedSort
+  class ShortestSort
+  class LongestSort
+  class LeastClimbSort
+  class MostClimbSort
+  class AlphabeticalSort
+  class DifficultySort
+
+  SortStrategy <|-- FeaturedSort
+  SortStrategy <|-- ShortestSort
+  SortStrategy <|-- LongestSort
+  SortStrategy <|-- LeastClimbSort
+  SortStrategy <|-- MostClimbSort
+  SortStrategy <|-- AlphabeticalSort
+  SortStrategy <|-- DifficultySort
+  TrailCatalog ..> SortStrategy : selects from SORT_OPTIONS
 }
 
-class TrailCatalog {
-  +find(query, difficulty, sort)
-  +get(slug)
+package "Data access" as DataAccess {
+  abstract class TrailRepository <<Repository>> {
+    {abstract} +all(): list[Trail]
+    +get(slug: str): Trail | None
+  }
+  class CombinedTrailRepository <<Composite>> {
+    +repositories: tuple[TrailRepository, ...]
+    -_trails: list[Trail] | None
+    -_by_slug: dict[str, Trail]
+    -_load(): None
+    +all(): list[Trail]
+    +get(slug: str): Trail | None
+  }
+  class JsonTrailRepository {
+    +path: Path | None
+    +all(): list[Trail]
+  }
+  class FeaturedHikingRouteRepository {
+    +path: Path
+    -_load(): None
+    +all(): list[Trail]
+    +get(slug: str): Trail | None
+  }
+  class CotrexTrailRepository {
+    +path: Path
+    -_load(): None
+    +all(): list[Trail]
+    +get(slug: str): Trail | None
+  }
+  class FeaturedHikingRouteAdapter <<Adapter>> {
+    {static} +adapt(record: dict[str, Any]): Trail
+  }
+  class CotrexTrailAdapter <<Adapter>> {
+    {static} +adapt(record: dict[str, Any]): Trail
+  }
+  class TrailFactory <<Factory>> {
+    {static} +create(data: dict[str, Any]): Trail
+  }
+
+  TrailRepository <|-- CombinedTrailRepository
+  TrailRepository <|-- JsonTrailRepository
+  TrailRepository <|-- FeaturedHikingRouteRepository
+  TrailRepository <|-- CotrexTrailRepository
+  CombinedTrailRepository "0..*" o--> "0..*" TrailRepository : repositories (ordered)
+  FeaturedHikingRouteRepository ..> FeaturedHikingRouteAdapter : converts records
+  CotrexTrailRepository ..> CotrexTrailAdapter : converts records
+  FeaturedHikingRouteAdapter ..> TrailFactory : validates / constructs
+  CotrexTrailAdapter ..> TrailFactory : validates / constructs
+  JsonTrailRepository ..> TrailFactory : constructs sample trails
 }
 
-abstract class TrailRepository {
-  +all()
-  +get(slug)
+package "Domain (models.py)" as Domain {
+  class Trail <<frozen dataclass>> {
+    +slug: str
+    +name: str
+    +region: str | None
+    +park: str | None
+    +distance_miles: float | None
+    +elevation_gain_feet: int | None
+    +difficulty: str | None
+    +route_type: str | None
+    +description: str | None
+    +highlights: tuple[str, ...]
+    +theme: str | None
+    +source: str | None
+    +source_url: str | None
+    +data_type: str | None
+    +manager: str | None
+    -- Read-only properties --
+    +distance_label: str
+    +elevation_label: str
+    +difficulty_label: str
+    +is_segment: bool
+    +is_route: bool
+  }
+  class User <<future extension>> {
+    +id: str
+    +display_name: str
+  }
+  class Review <<future extension>> {
+    +trail_slug: str
+    +author_id: str
+    +rating: int
+    +text: str
+  }
+
+  note bottom of User
+    User and Review are frozen dataclasses.
+    Neither is wired into the running application.
+  end note
 }
 
-class JsonTrailRepository
-class TrailFactory {
-  +create(data): Trail
-}
+TrailCatalog --> "1" TrailRepository : repository (injected)
+TrailFactory ..> Trail : creates
+TrailRepository ..> Trail : returns domain objects
 
-abstract class SortStrategy {
-  +sort(trails)
-}
-class FeaturedSort
-class ShortestSort
-class LeastClimbSort
+note bottom of CombinedTrailRepository
+  Featured routes precede GIS segments.
+  Combined and source repositories cache lazily;
+  the composite rejects duplicate slugs.
+  JsonTrailRepository rereads on each all().
+end note
 
-TrailCatalog --> TrailRepository : queries
-TrailCatalog --> SortStrategy : selects
-TrailRepository <|-- JsonTrailRepository
-JsonTrailRepository --> TrailFactory : creates trails
-TrailFactory --> Trail
-
-SortStrategy <|-- FeaturedSort
-SortStrategy <|-- ShortestSort
-SortStrategy <|-- LeastClimbSort
+note bottom of SortStrategy
+  Seven strategies share one sort contract.
+  Unknown sort keys use FeaturedSort.
+  Unknown measurements sort last.
+end note
 @enduml
