@@ -11,6 +11,13 @@ The PlantUML files are the editable sources; the PNGs are their rendered copies.
 | Physical | [physical.puml](physical.puml) | [Physical View.png](Physical%20View.png) | Docker/Gunicorn runtime, per-worker caches, bundled JSON, and offline imports |
 | Scenarios (+1) | [scenarios.puml](scenarios.puml) | [Scenario View.png](Scenario%20View.png) | Visitor interactions, health checks, and maintenance tasks |
 
+The developmental view separates web modules, data access and domain models,
+offline maintenance, and quality/delivery tooling. Arrows stay within each
+area. Its dependency tables retain the shared imports, repository wiring,
+test targets, and image dependencies that would otherwise connect those
+areas with many overlapping lines. The import output repeats the segment
+file reference; it is the same file shown in the data-access area.
+
 ## Application wiring and data lifecycle
 
 [`create_app(repository=None)`](../colorado-trail-guide/trailguide/__init__.py)
