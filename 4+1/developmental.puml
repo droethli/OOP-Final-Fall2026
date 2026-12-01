@@ -1,92 +1,149 @@
 @startuml developmental
-title Developmental view - source modules and build tooling
+title Developmental view - Colorado Trail Guide
 skinparam componentStyle rectangle
+skinparam packageStyle rectangle
 skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam ArrowFontSize 11
+skinparam ArrowColor #526175
+skinparam packageBorderColor #A8B5C5
+skinparam packageFontColor #24344B
+skinparam packageFontSize 16
+skinparam noteBackgroundColor #FFFFFF
+skinparam noteBorderColor #CBD5E1
+skinparam nodesep 30
+skinparam ranksep 35
 
-package "colorado-trail-guide/" {
-  package "trailguide/" {
-    component "~__main~__.py\nLocal Flask entry point" as Main
-    component "~__init~__.py\ncreate_app(repository=None)\nRoutes, wiring, pagination" as Web
-    component "service.py\nTrailCatalog, SORT_OPTIONS\nSeven sorting strategies" as Service
-    component "repository.py\nTrailRepository\nJsonTrailRepository (fallback)" as Repository
-    component "combined_repository.py\nCombinedTrailRepository" as Combined
-    component "featured_routes_repository.py\nFeaturedHikingRouteRepository\nFeaturedHikingRouteAdapter" as Featured
-    component "cotrex_repository.py\nCotrexTrailRepository\nCotrexTrailAdapter" as Cotrex
-    component "factory.py\nTrailFactory" as Factory
-    component "models.py\nTrail; User and Review (future)" as Models
-    component "templates/\nbase.html, home.html, trail.html" as Templates
-    artifact "static/styles.css" as Styles
-    artifact "data/featured_hiking_routes.json" as RoutesData
-    artifact "data/cotrex_hiking_segments.json" as SegmentsData
-    artifact "data/trails.json" as SampleData
-  }
+together {
+package "Web application | trailguide/" as Application #EEF5FC {
+  component "~__main~__.py\nLocal Flask entry point" as Main
+  component "~__init~__.py\ncreate_app(repository=None)\nRoutes, wiring, pagination" as Web
+  component "service.py\nTrailCatalog, SORT_OPTIONS\nSeven sorting strategies" as Service
+  component "templates/\nbase.html, home.html, trail.html" as Templates
+  artifact "static/styles.css" as Styles
 
+  Main -down-> Web : create_app()
+  Web -down-> Service : search / filter / sort
+  Web -right-> Templates : renders
+  Templates -down-> Styles : browser stylesheet link
+
+  note bottom of Service
+    <b>Service dependencies</b>
+    repository.py : TrailRepository interface
+    models.py : Trail domain objects
+  end note
+
+  note as Wiring
+    <b>Repository wiring in ~__init~__.py</b>
+    Imports repository.py, combined_repository.py,
+    featured_routes_repository.py, cotrex_repository.py.
+    ----
+    Injected repository takes precedence.
+    Otherwise combine available featured / segment sources,
+    even for one source. Use JsonTrailRepository
+    only if both source files are absent.
+  end note
+  Service -[hidden]down-> Wiring
+}
+
+package "Data access and domain | trailguide/" as DataAccess #EFF8F2 {
+  component "combined_repository.py\nCombinedTrailRepository" as Combined
+  component "featured_routes_repository.py\nFeaturedHikingRouteRepository\nFeaturedHikingRouteAdapter" as Featured
+  component "cotrex_repository.py\nCotrexTrailRepository\nCotrexTrailAdapter" as Cotrex
+  component "repository.py\nTrailRepository\nJsonTrailRepository (fallback)" as Repository
+  component "factory.py\nTrailFactory" as Factory
+  component "models.py\nTrail; User and Review (future)" as Models
+  artifact "data/featured_hiking_routes.json" as RoutesData
+  artifact "data/cotrex_hiking_segments.json" as SegmentsData
+  artifact "data/trails.json" as SampleData
+
+  Featured -right-> RoutesData : lazy read / cache
+  Cotrex -right-> SegmentsData : lazy read / cache
+  Repository -right-> SampleData : reads fallback
+  Factory -right-> Models : constructs Trail
+
+  Combined -[hidden]down-> Featured
+  Featured -[hidden]down-> Cotrex
+  Cotrex -[hidden]down-> Repository
+  Repository -[hidden]down-> Factory
+
+  note as DataDependencies
+    <b>Module dependency reference</b>
+    |= Module |= Depends on |
+    | combined_repository.py | repository.py (implements / aggregates interface); models.py |
+    | featured_routes_repository.py | repository.py (implements interface); factory.py; models.py |
+    | cotrex_repository.py | repository.py (implements interface); factory.py; models.py |
+    | repository.py | factory.py; models.py |
+    | factory.py | models.py |
+  end note
+  Factory -[hidden]down-> DataDependencies
+}
+}
+
+together {
+package "Offline data maintenance | colorado-trail-guide/" as Maintenance #FFF7E9 {
   component "import_cotrex_trails.py\nStandalone data maintenance CLI" as Importer
-  component "tests/\nUnit, integration, property, mocking tests" as Tests
+  cloud "COTREX ArcGIS API" as API
+  artifact "trailguide/data/\ncotrex_hiking_segments.json\n(same file as Data access above)" as ImportOutput
+
+  Importer -right-> API : HTTPS (maintenance only)
+  Importer -down-> ImportOutput : writes downloaded segments
+
+  note bottom of ImportOutput
+    Importer is not imported by the web application.
+    Featured-route metadata is curated separately.
+    No COTREX API calls during page requests.
+  end note
+}
+
+package "Quality and delivery | repository tooling" as Delivery #F5F0FA {
+  component ".github/workflows/ci.yml\nQuality -> Docker verification" as CI
   artifact "Makefile\nmake check / make run" as Makefile
-  artifact "requirements.txt\nrequirements-dev.txt" as Requirements
   artifact "Dockerfile\nProduction Gunicorn image" as Production
   artifact "Dockerfile.course\nCourse quality-check image" as Course
   artifact "scripts/docker-smoke-test.sh" as Smoke
+  artifact "requirements.txt\nrequirements-dev.txt" as Requirements
+  component "tests/\nUnit, integration, property, mocking tests" as Tests
+
+  CI -right-> Makefile : quality job
+  CI -right-> Production : build / smoke test
+  CI -right-> Course : build / make check / smoke test
+  CI -right-> Smoke : HTTP verification
+
+  note as BuildDependencies
+    <b>Image dependencies and commands</b>
+    |= Image |= Dependencies / entry point |
+    | Dockerfile | requirements.txt; copies trailguide/; runs create_app() in ~__init~__.py |
+    | Dockerfile.course | requirements.txt + requirements-dev.txt; tests/; Makefile |
+    | Course default command | make check |
+  end note
+
+  note as TestDependencies
+    <b>Modules exercised by tests/</b>
+    ~__init~__.py : injected repositories / HTTP tests
+    ~__main~__.py; service.py; factory.py; models.py;
+    combined_repository.py; featured_routes_repository.py;
+    cotrex_repository.py
+  end note
+
+  Makefile -[hidden]down-> Production
+  Production -[hidden]down-> Course
+  Course -[hidden]down-> Smoke
+  Smoke -[hidden]down-> Requirements
+  Requirements -[hidden]down-> BuildDependencies
+  BuildDependencies -[hidden]down-> Tests
+  Tests -[hidden]down-> TestDependencies
+}
 }
 
-cloud "COTREX ArcGIS API" as API
-component ".github/workflows/ci.yml\nQuality -> Docker verification" as CI
+Combined -[hidden]right-> Main
+Wiring -[hidden]down-> Importer
+DataDependencies -[hidden]down-> CI
+CI -[hidden]right-> Importer
 
-Main ..> Web : create_app()
-Web ..> Service
-Web ..> Repository
-Web ..> Combined
-Web ..> Featured
-Web ..> Cotrex
-Web ..> Templates : renders
-Templates ..> Styles : browser stylesheet link
-Service ..> Repository : interface
-Service ..> Models
-Combined ..> Repository : implements / aggregates interface
-Combined ..> Models
-Featured ..> Repository : implements interface
-Cotrex ..> Repository : implements interface
-Repository ..> Factory
-Featured ..> Factory
-Cotrex ..> Factory
-Repository ..> Models
-Featured ..> Models
-Cotrex ..> Models
-Factory ..> Models
-Repository --> SampleData : reads fallback
-Featured --> RoutesData : lazy read / cache
-Cotrex --> SegmentsData : lazy read / cache
-Importer --> API : HTTPS (maintenance only)
-Importer --> SegmentsData : writes downloaded segments
-Tests ..> Web : injected repositories / HTTP tests
-Tests ..> Service
-Tests ..> Factory
-Tests ..> Models
-Tests ..> Combined
-Tests ..> Featured
-Tests ..> Cotrex
-Tests ..> Main
-CI --> Makefile : quality job
-CI --> Production : build / smoke test
-CI --> Course : build / make check / smoke test
-CI --> Smoke : HTTP verification
-Production ..> Requirements
-Production ..> Web : copies trailguide/; runs create_app()
-Course ..> Requirements
-Course ..> Tests
-Course ..> Makefile : default command: make check
-
-note bottom of Web
-  Injected repository takes precedence.
-  Otherwise wrap available featured / segment sources
-  in CombinedTrailRepository, even for one source.
-  Use JsonTrailRepository only if both files are absent.
-end note
-
-note bottom of Importer
-  Not imported by the web application.
-  Featured-route metadata is curated separately.
-  No COTREX API calls during page requests.
-end note
+legend bottom
+  <b>Reading guide</b>   Top: application source   |   Bottom: quality tooling and offline data maintenance
+  Solid arrows show calls or artifact reads/writes. Tables retain shared module and build dependencies.
+  Source paths are relative to colorado-trail-guide/ except .github/workflows/ci.yml at the repository root.
+endlegend
 @enduml
