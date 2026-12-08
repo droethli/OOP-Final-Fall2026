@@ -1,71 +1,98 @@
-# Colorado Trail Guide
+# Colorado Trail Guide — Application Documentation
 
-A small Python web app demonstrating object-oriented design for a Colorado trail guide. It uses the supplied OOP and design patterns repository as a structural reference: domain objects in separate modules, an abstract base class, a Strategy for ordering results, a Makefile, and a Dockerfile. The code is newly written for this project.
+A Python and Flask hiking catalog demonstrating object-oriented design. See the [root README](../README.md) for team information, detailed run and test instructions, project evidence, and final deliverables.
 
-## Run locally (WSL, Linux, or macOS)
+## Features
+
+- 26 sourced complete hiking routes and 30,340 named, hiking-permitted COTREX GIS segments in the bundled data.
+- Search by name, region, park, or land manager.
+- Filters for listing type, difficulty (including unrated records), and route shape.
+- Seven sorting strategies: featured, shortest, longest, least ascent, most ascent, alphabetical, and difficulty.
+- Paginated results (25 per page), individual listing details, and source links where available.
+- Unknown distance and elevation measurements sort last.
+
+Complete routes and individual GIS segments are not interchangeable. Missing data remains unknown. No live trail conditions, maps, navigation, accounts, or review submission are implemented. `User` and `Review` are extension models only.
+
+## Run locally
+
+From this directory, on Linux, WSL, macOS, or Codespaces:
 
 ```bash
-cd colorado-trail-guide
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 make run
 ```
 
-Open `http://127.0.0.1:8000`. In WSL, open the same address in your Windows browser. Stop the server with Ctrl+C. On Windows without WSL, activate the environment with `.venv\Scripts\activate` and run `python -m trailguide`.
+Open <http://127.0.0.1:8000>. Forward port 8000 in Codespaces. Stop with Ctrl+C. On native Windows, activate `.venv\Scripts\Activate.ps1` and run `python -m trailguide`.
 
 ## Run with Docker
 
 ```bash
-docker build -t colorado-trail-guide .
-docker run --rm -p 8000:8000 colorado-trail-guide
+docker build -t colorado-trail-guide:production .
+docker run --rm -p 8000:8000 colorado-trail-guide:production
 ```
 
-Run checks using `make check` after installing requirements. The tests cover trail search, difficulty filtering, sorting, the detail page, a missing trail, and the health route.
+Open <http://localhost:8000>. For the official course image and GitHub Actions configuration, see [CI-CD.md](CI-CD.md).
 
-## Where to change the app
+## Run tests and quality checks
 
-| Goal | File |
-| --- | --- |
-| Edit sample trails, region names, route descriptions, and figures | `trailguide/data/trails.json` |
-| Change the structure of a trail, or add account and review fields | `trailguide/models.py` |
-| Change filtering and route selection behavior | `trailguide/service.py` |
-| Change storage to a database later | `trailguide/repository.py` |
-| Change web routes and dependency wiring | `trailguide/__init__.py` |
-| Change page content and layout | `trailguide/templates/` |
-| Change colors, spacing, and visual style | `trailguide/static/styles.css` |
-
-The current pages include search, difficulty filtering, sorting, and individual trail details. `Trail` encapsulates route information; `TrailCatalog` works with a `TrailRepository` interface; `JsonTrailRepository` reads the sample JSON; and the sorting classes implement a small Strategy pattern. The `User` and `Review` models are starting points for later account and review features. They are not exposed as working features yet. A Factory pattern is unnecessary until there are genuinely different route types to construct.
-
-This version has no live trail conditions, alerts, Observer pattern, maps, login, or review submission. The JSON entries and distances are illustrative demo information. Confirm official trail data and access rules before releasing this to hikers. The app does not claim to provide navigation or current safety information.
-
-## Later AWS deployment
-
-The container runs Gunicorn on port 8000 and includes a `/health` endpoint, so it can be deployed behind an AWS load balancer with ECS/Fargate or another container platform. Set up a domain, TLS, and production monitoring when deploying. Replace the JSON repository with a persistent database before adding user accounts or submitted reviews. No AWS account, keys, or deployment are required to develop this starter.
-
-## Importing real COTREX trail segments
-
-The application automatically selects `CotrexTrailRepository` when
-`trailguide/data/cotrex_hiking_segments.json` exists. Otherwise it uses the
-four illustrative records in `trailguide/data/trails.json`.
-
-From `colorado-trail-guide/`, with the import script in the same directory:
+With the virtual environment active:
 
 ```bash
-python3 import_cotrex_trails.py --limit 100 --output-dir trailguide/data
-python3 -m unittest discover -s tests -v
-python3 -m trailguide
+make install
+make test
+make pytest
+make coverage
+make check
 ```
 
-Once the limited import and app work, re-run **without** `--limit` to download
-all records. The import process requires network access; the app itself reads
-the saved JSON and makes no COTREX API requests per page view. Only records
-explicitly marked `hiking_allowed: yes` are included. The data files can be
-large; avoid committing the full source dump unnecessarily.
+See [TESTING.md](TESTING.md) and [QUALITY.md](QUALITY.md). The coverage configuration enforces 100% statement coverage. After building the production image, use `bash scripts/docker-smoke-test.sh` to check server startup, health, homepage, and search.
 
-COTREX's exported data describes individual GIS **segments**, not certified
-end-to-end hikes. Their displayed mileage is *segment length*. Missing fields
-such as park, difficulty, route type, and elevation gain remain unavailable;
-we do not fabricate values. Search supports trail name and land manager,
-with 25 results per page. A later milestone is constructing verified routes
-from the segments and adding actual route-level statistics.
+## Application structure
+
+| File | Responsibility |
+| --- | --- |
+| `trailguide/__init__.py` | Flask application factory, dependency injection, HTTP routes and pagination |
+| `trailguide/__main__.py` | Local development server entry point |
+| `trailguide/models.py` | Immutable domain models and display properties |
+| `trailguide/factory.py` | Trail construction and validation |
+| `trailguide/repository.py` | Repository abstraction and sample JSON storage |
+| `trailguide/cotrex_repository.py` | GIS segment adapter and repository |
+| `trailguide/featured_routes_repository.py` | Complete hiking-route adapter and repository |
+| `trailguide/combined_repository.py` | Composite repository with duplicate-slug detection |
+| `trailguide/service.py` | TrailCatalog filtering, lookup, summary, and sorting strategies |
+| `trailguide/templates/` | HTML templates |
+| `trailguide/static/` | CSS styling |
+| `trailguide/data/` | Bundled JSON data and import summary |
+| `tests/` | Unit, integration, property-based and mocking tests |
+| `import_cotrex_trails.py` | Offline COTREX segment import |
+
+The [4+1 architectural views](../4+1/README.md) explain the design patterns and relationships in detail.
+
+## Data sources and loading
+
+`create_app()` checks for `featured_hiking_routes.json` and `cotrex_hiking_segments.json`. It combines available sources using `CombinedTrailRepository`, with featured routes first. If neither file exists, it falls back to `JsonTrailRepository` and four illustrative sample records in `trails.json`. Source repositories load and index data lazily. Normal web requests do not call the COTREX API.
+
+The segment import includes named segments explicitly marked as hiking-permitted. Segment distances are not complete hiking-route distances. See [ROUTES_DATA_GUIDE.md](ROUTES_DATA_GUIDE.md) for attribution, data limitations, and route maintenance instructions.
+
+### Refreshing the COTREX segment data
+
+The bundled dataset already allows the application to run without importing new records. For a limited trial import, use a separate output directory so that the committed catalog is not overwritten:
+
+```bash
+python3 import_cotrex_trails.py --limit 100 --output-dir /tmp/cotrex-sample
+```
+
+To refresh the actual segment dataset, run the importer without `--limit`:
+
+```bash
+python3 import_cotrex_trails.py --output-dir trailguide/data
+make check
+```
+
+The import requires network access. Review the generated files before committing them and rebuild the production image to bundle updated data.
+
+## Deployment
+
+The production Docker image runs Gunicorn on `0.0.0.0:8000`. The `/health` endpoint returns a JSON status response. Deployment to EC2 is separate from the GitHub Actions quality and Docker checks. Verify the final deployed endpoint independently. Keep deployment keys and credentials outside the repository.
