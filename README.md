@@ -297,13 +297,18 @@ completed tasks, and remaining project responsibilities.
 
 ![Updated Kanban Board](screenshots/final-kanban-board.png)
 
-
 ## Final Deliverables and Grading
 
-| Deliverable | Status |
+| Deliverable | Result |
 | --- | --- |
-| Team self-grade | Pending final team rubric score and justification |
+| Team self-grade | 99/100 (including bonus points) |
 | Judges' average score | Pending confirmation |
-| Final presentation | Pending upload to `grades/` |
-| Self-grading rubric PDF | Pending upload to `grades/` |
+| Final presentation | [Project Presentation](grades/Final-Presentation.pdf) |
+| Self-grading rubric | [Completed Rubric](grades/Self-Grading-Rubric.pdf) |
 
+The team self-grading rubric includes scores and written
+justifications for all ten technical requirements and the
+additional bonus category.
+
+Individual contributions and supporting commit references
+are documented in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
