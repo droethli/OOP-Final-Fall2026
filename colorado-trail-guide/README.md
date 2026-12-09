@@ -1,43 +1,67 @@
-# Colorado Trail Guide — Application Documentation
+# Colorado Trail Guide
 
-A Python and Flask hiking catalog demonstrating object-oriented design. See the [root README](../README.md) for team information, detailed run and test instructions, project evidence, and final deliverables.
+A Python and Flask web application for discovering Colorado hiking routes and trail segments while demonstrating object-oriented programming, software design patterns, automated testing, and containerized deployment.
+
+See the [root README](../README.md) for team information, project evidence, architectural documentation, and final deliverables.
 
 ## Features
 
-- 26 sourced complete hiking routes and 30,340 named, hiking-permitted COTREX GIS segments in the bundled data.
-- Search by name, region, park, or land manager.
-- Filters for listing type, difficulty (including unrated records), and route shape.
-- Seven sorting strategies: featured, shortest, longest, least ascent, most ascent, alphabetical, and difficulty.
-- Paginated results (25 per page), individual listing details, and source links where available.
+- 26 sourced complete hiking routes.
+- 30,340 named hiking-permitted COTREX GIS trail segments.
+- Search by trail name, region, park, or land manager.
+- Filter by difficulty, listing type, and route shape.
+- Seven interchangeable sorting strategies.
+- Paginated results with 25 listings per page.
+- Individual trail details and available source links.
+- AWS deployment using a Docker production container.
+- Automated testing and CI/CD quality checks.
+- Sorting strategies: featured, shortest, longest, least ascent, most ascent, alphabetical, and difficulty.
 - Unknown distance and elevation measurements sort last.
 
-Complete routes and individual GIS segments are not interchangeable. Missing data remains unknown. No live trail conditions, maps, navigation, accounts, or review submission are implemented. `User` and `Review` are extension models only.
+Complete hiking routes and individual GIS segments are kept distinct. Missing measurements are displayed as unavailable rather than estimated.
 
-## Run locally
+## Run Locally
 
-From this directory, on Linux, WSL, macOS, or Codespaces:
+From the repository root, using WSL, Linux, macOS, or GitHub Codespaces:
 
 ```bash
+cd colorado-trail-guide
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 make run
 ```
 
-Open <http://127.0.0.1:8000>. Forward port 8000 in Codespaces. Stop with Ctrl+C. On native Windows, activate `.venv\Scripts\Activate.ps1` and run `python -m trailguide`.
+Open <http://127.0.0.1:8000> in a browser.
+
+In GitHub Codespaces, forward port 8000 using the Ports tab.
+
+Stop the server with Ctrl+C.
+
+On native Windows, activate the virtual environment using `.venv\Scripts\Activate.ps1` in PowerShell and run `python -m trailguide`.
 
 ## Run with Docker
+
+From the `colorado-trail-guide/` directory:
 
 ```bash
 docker build -t colorado-trail-guide:production .
 docker run --rm -p 8000:8000 colorado-trail-guide:production
 ```
 
-Open <http://localhost:8000>. For the official course image and GitHub Actions configuration, see [CI-CD.md](CI-CD.md).
+Open <http://localhost:8000>.
 
-## Run tests and quality checks
+The production container uses Gunicorn as its web server.
 
-With the virtual environment active:
+The health endpoint is available at:
+
+<http://localhost:8000/health>
+
+For additional information about Docker, the official course container, and GitHub Actions, see [CI-CD.md](CI-CD.md).
+
+## Testing and Code Quality
+
+Activate the virtual environment and run:
 
 ```bash
 make install
@@ -47,52 +71,211 @@ make coverage
 make check
 ```
 
-See [TESTING.md](TESTING.md) and [QUALITY.md](QUALITY.md). The coverage configuration enforces 100% statement coverage. After building the production image, use `bash scripts/docker-smoke-test.sh` to check server startup, health, homepage, and search.
-
-## Application structure
-
-| File | Responsibility |
+| Command | Purpose |
 | --- | --- |
-| `trailguide/__init__.py` | Flask application factory, dependency injection, HTTP routes and pagination |
+| `make install` | Installs development dependencies |
+| `make test` | Runs unittest discovery |
+| `make pytest` | Runs the Pytest suite |
+| `make coverage` | Runs tests with statement coverage enforcement |
+| `make coverage-html` | Generates an HTML coverage report |
+| `make typecheck` | Runs Mypy static type checking |
+| `make lint` | Runs Flake8 |
+| `make security` | Runs Bandit security analysis |
+| `make compile` | Verifies Python compilation |
+| `make check` | Runs the complete quality-check pipeline |
+
+The recorded test evidence demonstrates 53 passing tests and 100% statement coverage.
+
+The application uses unit testing, Hypothesis property-based testing, mocking, and Flask application testing.
+
+After building the production Docker image, run:
+
+```bash
+bash scripts/docker-smoke-test.sh
+```
+
+Additional documentation:
+
+- [Testing Documentation](TESTING.md)
+- [Code Quality Documentation](QUALITY.md)
+- [Coverage Evidence](../screenshots/coverage-100.png)
+- [Passing Test Evidence](../screenshots/unit-tests-53.png)
+
+## Object-Oriented Design
+
+The application separates domain models, repositories, service logic, and the Flask web interface.
+
+It demonstrates encapsulation, abstraction, inheritance, polymorphism, and dependency injection.
+
+### Implemented Design Patterns
+
+| Pattern | Implementation | Purpose |
+| --- | --- | --- |
+| Factory | `TrailFactory` | Centralizes trail construction and validation |
+| Strategy | `SortStrategy` and seven concrete sorting classes | Provides interchangeable sorting behavior |
+| Adapter | `CotrexTrailAdapter` and `FeaturedHikingRouteAdapter` | Converts different source formats into Trail objects |
+| Composite | `CombinedTrailRepository` | Combines multiple repositories behind one interface |
+| Repository | `TrailRepository` and its implementations | Separates data access from application logic |
+
+The immutable `Trail` model encapsulates trail information and provides display properties.
+
+The `TrailCatalog` service provides searching, filtering, sorting, lookup, and catalog summaries.
+
+The `User` and `Review` models are extension points for potential future features. They are not currently exposed through the web application.
+
+## Application Structure
+
+| File or Directory | Responsibility |
+| --- | --- |
+| `trailguide/__init__.py` | Flask application factory, dependency injection, HTTP routes, and pagination |
 | `trailguide/__main__.py` | Local development server entry point |
-| `trailguide/models.py` | Immutable domain models and display properties |
+| `trailguide/models.py` | Domain models and display properties |
 | `trailguide/factory.py` | Trail construction and validation |
-| `trailguide/repository.py` | Repository abstraction and sample JSON storage |
-| `trailguide/cotrex_repository.py` | GIS segment adapter and repository |
-| `trailguide/featured_routes_repository.py` | Complete hiking-route adapter and repository |
-| `trailguide/combined_repository.py` | Composite repository with duplicate-slug detection |
-| `trailguide/service.py` | TrailCatalog filtering, lookup, summary, and sorting strategies |
-| `trailguide/templates/` | HTML templates |
-| `trailguide/static/` | CSS styling |
-| `trailguide/data/` | Bundled JSON data and import summary |
-| `tests/` | Unit, integration, property-based and mocking tests |
-| `import_cotrex_trails.py` | Offline COTREX segment import |
+| `trailguide/repository.py` | Abstract repository interface and sample JSON repository |
+| `trailguide/cotrex_repository.py` | COTREX segment repository and adapter |
+| `trailguide/featured_routes_repository.py` | Complete hiking-route repository and adapter |
+| `trailguide/combined_repository.py` | Composite repository and duplicate-slug detection |
+| `trailguide/service.py` | Searching, filtering, sorting, lookup, and catalog summaries |
+| `trailguide/templates/` | HTML page templates |
+| `trailguide/static/` | CSS styling and static assets |
+| `trailguide/data/` | JSON datasets and import summary |
+| `tests/` | Automated, property-based, and mocking tests |
+| `import_cotrex_trails.py` | Offline COTREX data importer |
+| `Makefile` | Development and quality-check commands |
+| `Dockerfile` | Production container configuration |
+| `Dockerfile.course` | Official course-based development container |
 
-The [4+1 architectural views](../4+1/README.md) explain the design patterns and relationships in detail.
+## Architecture and API Documentation
 
-## Data sources and loading
+The application follows the 4+1 architectural view model.
 
-`create_app()` checks for `featured_hiking_routes.json` and `cotrex_hiking_segments.json`. It combines available sources using `CombinedTrailRepository`, with featured routes first. If neither file exists, it falls back to `JsonTrailRepository` and four illustrative sample records in `trails.json`. Source repositories load and index data lazily. Normal web requests do not call the COTREX API.
+The five architectural views document the application's logical structure, development organization, runtime behavior, deployment environment, and user scenarios.
 
-The segment import includes named segments explicitly marked as hiking-permitted. Segment distances are not complete hiking-route distances. See [ROUTES_DATA_GUIDE.md](ROUTES_DATA_GUIDE.md) for attribution, data limitations, and route maintenance instructions.
+- [4+1 Architectural Documentation](../4+1/README.md)
+- [Complete API Reference](API.md)
 
-### Refreshing the COTREX segment data
+The API reference documents public classes, methods, properties, parameters, return values, exceptions, and HTTP endpoints.
 
-The bundled dataset already allows the application to run without importing new records. For a limited trial import, use a separate output directory so that the committed catalog is not overwritten:
+### HTTP Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/` | Trail catalog with search, filtering, sorting, and pagination |
+| GET | `/trails/<slug>` | Individual trail details or HTTP 404 |
+| GET | `/health` | Application health status |
+
+The health endpoint returns:
+
+```json
+{"status": "ok"}
+```
+
+## Data Sources and Repository Loading
+
+The application uses the following bundled datasets:
+
+| Dataset | Description |
+| --- | --- |
+| `featured_hiking_routes.json` | 26 sourced complete hiking routes |
+| `cotrex_hiking_segments.json` | 30,340 named hiking-permitted GIS segments |
+| `cotrex_import_summary.json` | Metadata about the imported segment dataset |
+| `trails.json` | Four illustrative fallback records |
+
+During application initialization, `create_app()` checks for the complete hiking-route and COTREX segment datasets.
+
+Available sources are combined using `CombinedTrailRepository`, with complete hiking routes appearing first.
+
+If neither sourced dataset exists, the application falls back to `JsonTrailRepository` and the four illustrative sample records.
+
+The sourced repositories load and index their data lazily and retain cached data in process memory.
+
+Normal web requests do not require external COTREX API calls.
+
+## Importing COTREX Trail Segments
+
+The bundled dataset allows the application to run without downloading additional records.
+
+To perform a limited trial import without overwriting the existing application dataset, run:
 
 ```bash
 python3 import_cotrex_trails.py --limit 100 --output-dir /tmp/cotrex-sample
 ```
 
-To refresh the actual segment dataset, run the importer without `--limit`:
+To refresh the actual COTREX segment dataset, run:
 
 ```bash
 python3 import_cotrex_trails.py --output-dir trailguide/data
 make check
 ```
 
-The import requires network access. Review the generated files before committing them and rebuild the production image to bundle updated data.
+The import process requires network access.
 
-## Deployment
+Only named segments explicitly marked as hiking-permitted are included.
 
-The production Docker image runs Gunicorn on `0.0.0.0:8000`. The `/health` endpoint returns a JSON status response. Deployment to EC2 is separate from the GitHub Actions quality and Docker checks. Verify the final deployed endpoint independently. Keep deployment keys and credentials outside the repository.
+Review generated files before committing them. Rebuild the production Docker image after updating bundled datasets.
+
+COTREX GIS segments represent individual pieces of the trail network rather than verified end-to-end hiking routes.
+
+Missing measurements, difficulty ratings, and route information remain unavailable rather than being fabricated.
+
+See [ROUTES_DATA_GUIDE.md](ROUTES_DATA_GUIDE.md) for additional information about data sources, attribution, maintenance, and limitations.
+
+## AWS Deployment
+
+The Colorado Trail Guide application has been deployed on Amazon Web Services using an EC2 instance.
+
+The production Docker container runs Gunicorn on `0.0.0.0:8000`.
+
+The application includes a `/health` endpoint for deployment verification.
+
+Documented AWS endpoint:
+
+<http://ec2-184-169-235-8.us-west-1.compute.amazonaws.com/>
+
+GitHub Actions automates quality checks and Docker image verification. AWS deployment is a separate process.
+
+Deployment credentials, private keys, and other secrets must remain outside the repository.
+
+## Application Screenshots
+
+### Homepage
+
+![Application Homepage](../screenshots/AWS%20Homepage.png)
+
+### Trail Search
+
+![Trail Search](../screenshots/AWS%20Search.png)
+
+### Trail Filtering
+
+![Trail Filtering](../screenshots/AWS%20Filtering.png)
+
+### Trail Details
+
+![Trail Details](../screenshots/AWS%20Details.png)
+
+## Application Limitations
+
+The current application does not provide:
+
+- Live trail conditions or alerts.
+- Interactive maps or navigation.
+- User authentication.
+- Account management.
+- Review submission.
+- Real-time COTREX API updates.
+
+Users should verify official trail information, access rules, weather conditions, and safety information before hiking.
+
+## Related Documentation
+
+| Document | Description |
+| --- | --- |
+| [Root README](../README.md) | Project overview and final deliverables |
+| [API Reference](API.md) | Public classes, methods, and HTTP endpoints |
+| [4+1 Architecture](../4+1/README.md) | Architectural views and system design |
+| [Testing](TESTING.md) | Automated testing, Hypothesis, and mocking |
+| [Code Quality](QUALITY.md) | Coverage and static analysis |
+| [CI/CD](CI-CD.md) | Docker and GitHub Actions |
+| [Data Guide](ROUTES_DATA_GUIDE.md) | Dataset sources and maintenance |
+| [Team Contributions](../CONTRIBUTIONS.md) | Individual development responsibilities |
