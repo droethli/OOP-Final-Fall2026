@@ -1,4 +1,4 @@
-\# Colorado Trail Guide
+# Colorado Trail Guide
 
 Colorado Mesa University — Object-Oriented Programming and Design Patterns, Fall 2026
 
@@ -243,7 +243,7 @@ The main interface allows users to browse and discover Colorado hiking trails.
 
 Users can search for trails by name or location.
 
-![Trail Search](screenshots/AWS%20serach.png)
+![Trail Search](screenshots/AWS%20Search.png)
 
 #### Trail Filtering
 

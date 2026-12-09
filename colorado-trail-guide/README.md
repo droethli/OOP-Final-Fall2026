@@ -15,6 +15,8 @@ See the [root README](../README.md) for team information, project evidence, arch
 - Individual trail details and available source links.
 - AWS deployment using a Docker production container.
 - Automated testing and CI/CD quality checks.
+- Sorting strategies: featured, shortest, longest, least ascent, most ascent, alphabetical, and difficulty.
+- Unknown distance and elevation measurements sort last.
 
 Complete hiking routes and individual GIS segments are kept distinct. Missing measurements are displayed as unavailable rather than estimated.
 
@@ -242,7 +244,7 @@ Deployment credentials, private keys, and other secrets must remain outside the 
 
 ### Trail Search
 
-![Trail Search](../screenshots/AWS%20serach.png)
+![Trail Search](../screenshots/AWS%20Search.png)
 
 ### Trail Filtering
 
